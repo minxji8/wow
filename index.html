@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>내 안의 에겐·테토 측정기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--ink:#2b2140;--pink:#ff6fa5;--blue:#5b6cff;--bg:#f1ecff;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Pretendard Variable',Pretendard,sans-serif;color:var(--ink);background:var(--bg);word-break:keep-all}
+#app{max-width:460px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:calc(20px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center}
+.screen{animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateX(16px)}}
+.card{background:#fff;border:2px solid var(--ink);border-radius:28px;padding:28px 22px;box-shadow:0 6px 0 var(--ink);text-align:center;margin-bottom:18px}
+h1{font-size:31px;line-height:1.3;margin:16px 0 10px}
+h2{font-size:22px;line-height:1.45}
+h3{font-size:17px;margin-bottom:12px}
+p{line-height:1.7}
+.badge{display:inline-block;background:#ffe3ee;border-radius:99px;padding:7px 14px;font-weight:700;font-size:13px}
+.big{font-size:84px;line-height:1.2}
+button{font:inherit;color:var(--ink);cursor:pointer;width:100%;border:2px solid var(--ink);border-radius:20px;background:#fff;padding:17px;font-weight:700;font-size:16px;line-height:1.5;margin-bottom:14px;box-shadow:0 5px 0 var(--ink);transition:transform .15s cubic-bezier(.3,2.5,.5,1),box-shadow .15s}
+button:active{transform:translateY(5px) scale(.97);box-shadow:0 0 0 var(--ink)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.main{background:var(--pink);color:#fff;font-size:19px}
+.opt{text-align:left;min-height:96px}
+.opt b{color:var(--pink);margin-right:8px}
+.opt+.opt b{color:var(--blue)}
+.top{display:flex;justify-content:space-between;font-weight:800;margin-bottom:8px}
+.bar{height:12px;background:#fff;border:2px solid var(--ink);border-radius:99px;overflow:hidden;margin-bottom:22px}
+.bar i{display:block;height:100%;background:var(--pink);border-radius:99px;transition:width .5s}
+.back{width:auto;padding:9px 18px;font-size:14px;align-self:flex-start;margin-top:8px}
+.tags span{display:inline-block;background:var(--bg);border-radius:99px;padding:6px 11px;margin:4px 2px;font-size:13px;font-weight:700}
+.stat{text-align:left;font-weight:700;font-size:14px}
+.stat div:first-child{display:flex;justify-content:space-between;margin-bottom:6px}
+.stat .bar{background:var(--bg);margin-bottom:16px}
+.stat:nth-of-type(2) .bar i{background:var(--blue)}
+.stat:nth-of-type(3) .bar i{background:#ffb020}
+.match{text-align:left;border-radius:18px;padding:16px;background:#ffe3ee;margin-top:10px;line-height:1.6;font-size:14px}
+.match.bad{background:#e5e8ff}
+.match strong{display:block;font-size:16px;margin:4px 0}
+.spin{font-size:72px;display:inline-block;animation:spin 1.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#modal{position:fixed;inset:0;background:rgba(30,20,50,.88);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;z-index:9}
+#modal p{color:#fff;font-weight:700;margin-bottom:10px;text-align:center}
+#modal img{max-width:100%;max-height:72vh;border-radius:16px;-webkit-touch-callout:default}
+#modal button{max-width:220px;margin:16px 0 0;padding:12px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="modal" role="dialog" aria-modal="true">
+  <p>📲 이미지를 꾹 눌러 저장해 주세요</p>
+  <img id="preview" alt="결과 스토리 카드">
+  <button onclick="document.getElementById('modal').style.display='none'">✖️ 닫기</button>
+</div>
+<script>
+const DATA={"title":"내 안의 에겐·테토 측정기","subtitle":"나는 몽글몽글 에겐일까, 불도저 테토일까? 지금 바로 팩폭 당해보자","questions":[
+{"id":1,"question":"친구가 갑자기 '나 오늘 좀 우울해'라고 톡 보냈을 때 내 반응은?","options":{"A":{"text":"헐 왜ㅠㅠ 무슨 일 있어? 당장 전화해 아니면 내가 갈까?","scores":["egen_max","egen_teto","chaos_mix"]},"B":{"text":"왜? 누가 괴롭힘? 일단 마라탕이나 먹으러 나가자","scores":["teto_max","teto_egen","zero_both"]}}},
+{"id":2,"question":"급식실에 내가 제일 좋아하는 메뉴가 나왔는데 줄이 운동장까지 길다","options":{"A":{"text":"아 귀찮아... 그냥 매점 가서 빵이나 사 먹고 자야지","scores":["zero_both","egen_max","teto_egen"]},"B":{"text":"이건 못 참지. 친구 팔짱 끼고 1초 만에 줄 서서 쟁취함","scores":["teto_max","egen_teto","chaos_mix"]}}},
+{"id":3,"question":"짝사랑하는 애랑 눈이 마주쳤을 때 나의 본능적인 행동은?","options":{"A":{"text":"심장 터질 것 같아서 빛의 속도로 고개 돌리고 딴청 피움","scores":["egen_max","teto_egen","zero_both"]},"B":{"text":"씨익 웃어주거나 '뭐 봐?' 하면서 먼저 말 걸 각 잡음","scores":["teto_max","egen_teto","chaos_mix"]}}},
+{"id":4,"question":"조별과제에서 아무도 발표를 안 하겠다고 눈치게임 중일 때","options":{"A":{"text":"에휴 답답해서 못 보겠다. 내가 할게 자료나 빨리 보내","scores":["teto_max","egen_teto","chaos_mix"]},"B":{"text":"제발 나만 걸리지 마라... 조용히 PPT 폰트나 만지작거림","scores":["egen_max","zero_both","teto_egen"]}}},
+{"id":5,"question":"친구랑 약속 시간 정할 때 내 스타일은?","options":{"A":{"text":"너 편한 대로 해~ 난 다 좋아! (사실 결정 장애 왔음)","scores":["egen_max","zero_both","chaos_mix"]},"B":{"text":"몇 시에 어디서 만나서 뭐 먹고 뭐 할지 이미 다 정해옴","scores":["teto_max","egen_teto","teto_egen"]}}},
+{"id":6,"question":"인스타 스토리에 올릴 셀카를 고르는 내 모습은?","options":{"A":{"text":"각도랑 보정 100번 수정하다가 결국 안 올리고 갤러리에 묵힘","scores":["egen_max","teto_egen","zero_both"]},"B":{"text":"흔들리든 말든 느낌 있으면 바로 1초 컷 업로드 완","scores":["teto_max","chaos_mix","egen_teto"]}}},
+{"id":7,"question":"시험 망치고 나서 집 가는 길에 드는 생각은?","options":{"A":{"text":"하 인생... 나 진짜 뭐 해 먹고 살지? 감성 플리 틀고 눈물 찔끔","scores":["egen_max","teto_egen","chaos_mix"]},"B":{"text":"이미 끝난 거 어쩔 수 없지 뭐. 오늘 저녁 뭐 먹지?","scores":["teto_max","zero_both","egen_teto"]}}},
+{"id":8,"question":"단톡방에서 애들이 내 엽사로 도배하고 있을 때","options":{"A":{"text":"아 미친ㅋㅋㅋ 지우라고!! (하면서도 내심 웃겨서 저장함)","scores":["egen_teto","chaos_mix","egen_max"]},"B":{"text":"야 너네 다 뒤졌어. 나도 니네 엽사 푼다 맞불 작전 시작","scores":["teto_max","teto_egen","zero_both"]}}}],
+"results":[
+{"id":"egen_max","emoji":"🫧","name":"순도 100% 인간 에겐","subtitle":"말랑말랑 그 자체, 세상이 조금만 거칠어도 바스라짐","hashtags":["#유리멘탈","#공감요정","#배려만렙"],"description":"넌 걸어 다니는 솜사탕 같은 존재야. 남 눈치도 많이 보고 상처도 잘 받는데, 정작 친구가 힘들어하면 내 일처럼 같이 울어주는 천사표임. 거절을 잘 못해서 손해 볼 때도 많지만 그 특유의 다정함 때문에 주변에 사람이 끊이지 않아. 가끔은 뻔뻔하게 '싫은데?'라고 말해보는 연습도 필요해!","stats":{"에겐력":98,"테토력":12,"눈치력":90},"bestMatch":"야생의 테토 인간 - 내가 못 하는 거 다 해주고 지켜주는 든든한 방패막이","worstMatch":"무념무상 해탈러 - 내 감성에 1도 공감 못 해줘서 서운함 폭발"},
+{"id":"teto_max","emoji":"🔥","name":"야생의 테토 인간","subtitle":"브레이크 고장 난 불도저, 직진 말고는 모름","hashtags":["#상남자상여자","#노빠꾸직진","#해결사"],"description":"고민할 시간에 이미 행동으로 옮겨버리는 찐 테토 그 자체! 답답한 거 세상에서 제일 싫어하고, 주변에서 우물쭈물하면 속 터져서 네가 총대 메고 다 처리함. 말투는 좀 틱틱거리고 직설적일 수 있어도 뒤끝 없고 의리 하나는 끝내줘서 애들이 은근히 너한테 많이 의지해. 근데 가끔은 상대방 기분도 좀 살피면서 가자!","stats":{"에겐력":15,"테토력":99,"추진력":95},"bestMatch":"순도 100% 인간 에겐 - 내 거친 매력을 찰떡같이 받아주고 치유해 줌","worstMatch":"야생의 테토 인간 - 둘이 만나면 자존심 싸움하다가 지구 멸망함"},
+{"id":"egen_teto","emoji":"🍓","name":"겉바속촉 에겐테토","subtitle":"평소엔 순둥인데 건드리면 눈 돌아가는 타입","hashtags":["#외유내강","#반전매력","#할말다함"],"description":"겉으로 보기엔 엄청 다정하고 순해 보이는데 속에는 단단한 심지가 박혀 있는 실속파야. 평소엔 맞춰주다가도 선 넘으면 웃으면서 팩폭 날리는 무서운 재주가 있음. 사회생활 만렙이라 어디 가든 중간 이상은 하고, 친구들 사이에서도 중재자 역할을 톡톡히 해내지. 제일 부러운 밸런스 캐릭!","stats":{"에겐력":65,"테토력":70,"사회성":92},"bestMatch":"에겐테토 반반무많이 - 서로 텐션이 맞아서 하루 종일 수다 떨기 가능","worstMatch":"알고보면 유리멘탈 - 내가 장난친 거에 혼자 진지하게 상처받아서 당황스러움"},
+{"id":"teto_egen","emoji":"🦔","name":"알고보면 유리멘탈","subtitle":"센 척은 다 하는데 밤마다 이불 킥하는 츤데레","hashtags":["#겉테속에","#이불킥장인","#츤데레"],"description":"남들 앞에서는 쿨하고 센 척 다 하면서 집 가면 '아까 그 말 너무 심했나...' 하고 혼자 끙끙 앓는 타입이야. 사실은 누구보다 정 많고 여린데 부끄러워서 틱틱거리는 걸로 숨기는 중! 친해지면 세상 다정하고 퍼주는 스타일이라 찐친들은 네 진가를 다 알아. 이제 쿨한 척 좀 그만하고 솔직해져도 돼!","stats":{"에겐력":78,"테토력":55,"허세력":85},"bestMatch":"겉바속촉 에겐테토 - 내 츤데레 기질을 귀엽게 봐주고 잘 받아줌","worstMatch":"야생의 테토 인간 - 내 센 척을 진짜로 받아들이고 더 세게 나와서 기 눌림"},
+{"id":"chaos_mix","emoji":"🌪️","name":"에겐테토 반반무많이","subtitle":"내 기분 따라 에겐 됐다 테토 됐다 하는 인간 롤러코스터","hashtags":["#기분파","#텐션부자","#예측불가"],"description":"어제는 감성 충만 에겐이었다가 오늘은 노빠꾸 테토가 되는 종잡을 수 없는 매력의 소유자야. 상황 파악이 빨라서 그때그때 필요한 모드로 변신하는 카멜레온 같은 면이 있지. 같이 있으면 지루할 틈이 없어서 인싸력도 높고 드립력도 최상급! 다만 가끔 너도 네가 무슨 생각 하는지 모를 때가 있음.","stats":{"에겐력":50,"테토력":50,"드립력":96},"bestMatch":"겉바속촉 에겐테토 - 내 급발진 텐션을 유일하게 감당해 주는 찐친","worstMatch":"무념무상 해탈러 - 내가 혼자 신나서 떠드는데 영혼 없이 'ㅇㅇ'만 해서 김 빠짐"},
+{"id":"zero_both","emoji":"🦥","name":"무념무상 해탈러","subtitle":"에겐이고 테토고 다 귀찮다, 난 그냥 누워있을래","hashtags":["#귀차니즘","#평화주의자","#영혼가출"],"description":"세상사에 큰 욕심도 없고 남 일에 굳이 끼어들고 싶지도 않은 진정한 10대 도인! 에겐처럼 감정 소모하는 것도 피곤하고, 테토처럼 앞서 나가는 것도 귀찮아서 그냥 중간에서 조용히 평화를 즐겨. 근데 은근히 관찰력이 좋아서 한 번씩 던지는 촌철살인 드립이 진짜 웃김. 침대랑 물아일체 되는 게 인생 목표지?","stats":{"에겐력":30,"테토력":25,"귀차니즘":100},"bestMatch":"알고보면 유리멘탈 - 서로 굳이 귀찮게 안 하고 조용히 각자 할 일 해서 편함","worstMatch":"에겐테토 반반무많이 - 시도 때도 없이 불러내서 기 빨리게 함"}]};
+
+const app=document.getElementById('app'),N=DATA.questions.length;
+let step=0,answers=[],result=null,locked=false;
+const show=h=>{app.innerHTML='<div class="screen">'+h+'</div>';scrollTo(0,0)};
+
+function start(){
+  step=0;answers=[];result=null;locked=false;
+  show(`<div class="card"><span class="badge">8문항 · 1분 팩폭 테스트</span><div class="big">🫧🔥</div><h1>${DATA.title}</h1><p>${DATA.subtitle}</p></div><button class="main" onclick="question()">✨ 테스트 시작하기</button>`);
+}
+function question(){
+  locked=false;
+  const q=DATA.questions[step];
+  show(`<div class="top"><span>Q${step+1}</span><span>${step+1}/${N}</span></div><div class="bar"><i style="width:${(step+1)/N*100}%"></i></div><div class="card"><h2>${q.question}</h2></div>${['A','B'].map(k=>`<button class="opt" onclick="pick('${k}')"><b>${k}</b>${q.options[k].text}</button>`).join('')}<button class="back" onclick="back()">⬅️ 뒤로가기</button>`);
+}
+function pick(k){
+  if(locked)return;
+  locked=true;
+  answers[step]=k;
+  setTimeout(()=>{
+    if(++step<N)return question();
+    show(`<div class="card"><div class="spin">🔮</div><h2>유형 분석 중...</h2></div>`);
+    setTimeout(()=>{result=judge();render()},1200);
+  },150);
+}
+function back(){
+  if(locked)return;
+  if(step===0)return start();
+  step--;question();
+}
+// 점수: scores 배열 순서대로 3·2·1점. 유형마다 받을 수 있는 최고점이 달라
+// (획득점수 ÷ 최고점) 비율로 판정하고, 동점이면 1순위로 뽑힌 횟수가 많은 유형을 고릅니다.
+function judge(){
+  const rank=id=>{
+    let s=0,max=0,first=0;
+    DATA.questions.forEach((q,i)=>{
+      const pts=o=>{const n=o.scores.indexOf(id);return n<0?0:3-n};
+      const o=q.options[answers[i]];
+      s+=pts(o);max+=Math.max(pts(q.options.A),pts(q.options.B));
+      if(o.scores[0]===id)first++;
+    });
+    return s/max+first/1000;
+  };
+  return DATA.results.reduce((a,b)=>rank(b.id)>rank(a.id)?b:a);
+}
+function matchCard(label,str,cls){
+  const [name,desc]=str.split(' - ');
+  return `<div class="match ${cls}">${label}<strong>${name}</strong>${desc}</div>`;
+}
+function render(){
+  const r=result;
+  show(`<div class="card"><span class="badge">나의 유형은</span><div class="big">${r.emoji}</div><h1>${r.name}</h1><p>${r.subtitle}</p><div class="tags">${r.hashtags.map(t=>`<span>${t}</span>`).join('')}</div></div>
+<div class="card">${Object.entries(r.stats).map(([k,v])=>`<div class="stat"><div><span>${k}</span><span>${v}</span></div><div class="bar"><i style="width:${v}%"></i></div></div>`).join('')}<p style="text-align:left">${r.description}</p></div>
+<div class="card"><h3>나와의 케미</h3>${matchCard('💞 찰떡 궁합',r.bestMatch,'')}${matchCard('⚡ 상극 유형',r.worstMatch,'bad')}</div>
+<button class="main" onclick="saveCard()">📸 인스타 스토리 카드 저장</button><button onclick="copyLink()" id="copy">🔗 테스트 링크 복사</button><button onclick="start()">🔄 다시하기</button>`);
+}
+async function copyLink(){
+  const url=location.href.split('#')[0],btn=document.getElementById('copy');
+  try{await navigator.clipboard.writeText(url);btn.textContent='✅ 링크를 복사했어요'}
+  catch(e){prompt('아래 링크를 길게 눌러 복사해 주세요',url)}
+}
+async function saveCard(){
+  const r=result,c=document.createElement('canvas');
+  c.width=1080;c.height=1920;
+  const x=c.getContext('2d'),font=(s,w=700)=>`${w} ${s}px 'Pretendard Variable',Pretendard,sans-serif`;
+  const all=DATA.title+JSON.stringify(r)+'찰떡 궁합상극 유형나도 테스트하고 내 유형 확인하기';
+  try{await Promise.all([500,700,900].map(w=>document.fonts.load(font(40,w),all)))}catch(e){}
+  const box=(X,Y,w,h,rad,fill)=>{x.beginPath();x.moveTo(X+rad,Y);x.arcTo(X+w,Y,X+w,Y+h,rad);x.arcTo(X+w,Y+h,X,Y+h,rad);x.arcTo(X,Y+h,X,Y,rad);x.arcTo(X,Y,X+w,Y,rad);x.closePath();x.fillStyle=fill;x.fill()};
+  const text=(t,X,Y,size,w=700,color='#2b2140',align='center',maxW=900)=>{x.font=font(size,w);x.fillStyle=color;x.textAlign=align;x.fillText(t,X,Y,maxW)};
+
+  const g=x.createLinearGradient(0,0,1080,1920);
+  g.addColorStop(0,'#ffd3e4');g.addColorStop(1,'#cdd3ff');
+  x.fillStyle=g;x.fillRect(0,0,1080,1920);
+  text(DATA.title,540,125,52,900);
+  box(60,180,960,1630,60,'#fff');
+  text(r.emoji,540,400,180);
+  text(r.name,540,530,72,900);
+
+  x.font=font(36,500);
+  const lines=[''];
+  r.subtitle.split(' ').forEach(word=>{
+    const last=lines[lines.length-1],next=last?last+' '+word:word;
+    if(last&&x.measureText(next).width>840)lines.push(word);else lines[lines.length-1]=next;
+  });
+  lines.forEach((l,i)=>text(l,540,610+i*52,36,500));
+
+  const colors=['#ff6fa5','#5b6cff','#ffb020'];
+  Object.entries(r.stats).forEach(([k,v],i)=>{
+    const Y=765+i*130;
+    text(k,130,Y,38,700,'#2b2140','left');
+    text(v,950,Y,38,900,colors[i],'right');
+    box(130,Y+24,820,34,17,'#f1ecff');
+    box(130,Y+24,Math.max(34,820*v/100),34,17,colors[i]);
+  });
+
+  [['찰떡 궁합',r.bestMatch,'#ffe3ee'],['상극 유형',r.worstMatch,'#e5e8ff']].forEach(([label,str,bg],i)=>{
+    const Y=1170+i*220,[name,desc]=str.split(' - ');
+    box(110,Y,860,195,36,bg);
+    text(label,540,Y+52,30,700,'#6b6285');
+    text(name,540,Y+112,46,900,'#2b2140','center',800);
+    text(desc,540,Y+163,30,500,'#2b2140','center',800);
+  });
+  text(r.hashtags.join('  '),540,1685,38,700,'#5b6cff');
+  text('나도 테스트하고 내 유형 확인하기',540,1760,30,500,'#8a839e');
+
+  const data=c.toDataURL('image/png');
+  document.getElementById('preview').src=data;
+  document.getElementById('modal').style.display='flex';
+  const a=document.createElement('a');
+  a.href=data;a.download='egen-teto-'+r.id+'.png';
+  document.body.appendChild(a);a.click();a.remove();
+}
+start();
+</script>
+</body>
+</html>
